@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="霓虹超频" />
+  <title>霓虹超频 NEON OVERDRIVE — 跨平台赛博肉鸽割草</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <div id="hud" class="hidden">
+      <div class="xp-bar-wrap"><div id="hud-xp-fill"></div></div>
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-hp-row">
+            <span id="hud-level" class="lv-pill">LV.1</span>
+            <div class="hp-bar-outer">
+              <div id="hud-hp-fill"></div>
+              <span id="hud-hp-text">120 / 120</span>
+            </div>
+            <span id="hud-shield-badge" class="lv-pill hidden" style="border-color:#00ff9d;color:#00ff9d;">护盾</span>
+            <span id="hud-overdrive-badge" class="lv-pill hidden" style="border-color:#ffbe0b;color:#ffbe0b;">⚡超频</span>
+          </div>
+          <div id="hud-slots" class="hud-slots"></div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-timer">00:00</div>
+          <div id="hud-stage-tag">霓虹矩阵 · BOSS 08:00</div>
+          <div id="hud-combo" class="combo-pill hidden">COMBO ×0</div>
+          <div id="hud-boss-wrap" class="hidden">
+            <div id="hud-boss-name">BOSS</div>
+            <div class="boss-bar-outer"><div id="hud-boss-fill"></div></div>
+          </div>
+          <div id="hud-banner" class="hidden"></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="stat-pill">💀 <span id="hud-kills">0</span></div>
+          <div class="stat-pill" style="color:#ffbe0b;">◈ <span id="hud-coins">0</span></div>
+          <button id="btn-hud-sound" class="icon-btn" title="音效/音乐开关">🔊</button>
+          <button id="btn-hud-fs" class="icon-btn" title="全屏切换">⛶</button>
+          <button id="btn-hud-pause" class="icon-btn" title="暂停 (Esc)">❚❚</button>
+        </div>
+      </div>
+
+      <div id="hud-controls-hint">WASD / 方向键移动 · 空格 / 右半屏点击冲刺 · Esc 暂停</div>
+      <div id="btn-dash" class="dash-status" aria-live="polite">
+        <span class="dash-label">⚡ 右屏冲刺</span>
+        <span id="dash-sub" class="dash-sub">READY</span>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN MENU ==================== -->
+    <div id="screen-menu" class="overlay">
+      <div class="menu-shell">
+        <div class="hero-badge">CYBERPUNK SURVIVOR // PWA CROSS-PLATFORM</div>
+        <h1 class="hero-title">霓虹超频<br/><span style="font-size:0.44em;letter-spacing:7px;opacity:0.9;">NEON OVERDRIVE</span></h1>
+        <p class="hero-sub">6 武器 × 6 芯片 × 6 超武进化 · 4 台特色机体 · 3 张机制地图与专属关底 Boss</p>
+
+        <div class="menu-loadout-bar">
+          <div class="loadout-pill">🤖 当前机体：<strong id="menu-mech-name">先锋号</strong></div>
+          <div class="loadout-pill">🗺️ 目标扇区：<strong id="menu-stage-name">霓虹矩阵</strong></div>
+          <div class="loadout-pill" style="color:#ffbe0b;">◈ 数据币：<strong id="menu-coins" style="color:#ffbe0b;">60</strong></div>
+        </div>
+
+        <div class="menu-actions-primary">
+          <button id="btn-play" class="btn btn-primary">▶ 立即出击</button>
+          <button id="btn-menu-fs" class="btn">⛶ 全屏横屏</button>
+        </div>
+
+        <div class="menu-actions-grid">
+          <button id="btn-open-hangar" class="btn">🤖 机库机体</button>
+          <button id="btn-open-stages" class="btn">🗺️ 扇区地图</button>
+          <button id="btn-open-talents" class="btn">⚡ 天赋强化</button>
+          <button id="btn-open-codex" class="btn">📘 超武图鉴</button>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;">
+          <button id="btn-open-records" class="btn" style="padding:7px 14px;font-size:13px;">📊 战绩与时长</button>
+          <button id="btn-menu-sound" class="btn" style="padding:7px 14px;font-size:13px;">🔊 声音：开启</button>
+          <button id="btn-open-settings" class="btn" style="padding:7px 14px;font-size:13px;">⚙ 音效与存档同步</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL SHELLS ==================== -->
+    <div id="modal-sub" class="overlay hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div id="modal-sub-title" class="panel-title">标题</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="modal-sub-coins" class="stat-pill" style="color:#ffbe0b;">◈ 0</span>
+            <button id="btn-close-sub" class="icon-btn">✕</button>
+          </div>
+        </div>
+        <div id="modal-sub-body" class="panel-body"></div>
+        <div id="modal-sub-footer" class="panel-footer"></div>
+      </div>
+    </div>
+
+    <!-- ==================== LEVEL UP 3-CHOICE ==================== -->
+    <div id="modal-levelup" class="overlay hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">系统升级 // LEVEL UP <span id="lvlup-subtitle">选择一项构筑强化（快捷键 1 / 2 / 3）</span></div>
+        </div>
+        <div id="lvlup-cards" class="panel-body card-grid-3"></div>
+        <div class="panel-footer" style="justify-content:space-between;">
+          <button id="btn-lvl-skip" class="btn" style="font-size:13px;padding:8px 14px;">⏭ 跳过（回复 15% HP + ◈12）</button>
+          <button id="btn-lvl-reroll" class="btn btn-amber" style="font-size:13px;padding:8px 16px;">↻ 刷新选卡（免费剩 3 次）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE ==================== -->
+    <div id="modal-pause" class="overlay hidden">
+      <div class="panel panel-narrow">
+        <div class="panel-header">
+          <div class="panel-title">战术暂停 <span>PAUSED</span></div>
+        </div>
+        <div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
+          <p style="font-size:13px;color:#b7cae0;">当前武器、被动芯片与时间轴进度已冻结。</p>
+          <div id="pause-build-summary" class="hud-slots" style="max-width:none;"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <button id="btn-resume" class="btn btn-primary">▶ 继续战斗</button>
+            <button id="btn-pause-track" class="btn">🎵 切换 BGM：<span id="pause-track-name">NEON PULSE</span></button>
+            <button id="btn-pause-settings" class="btn">⚙ 音效与震屏设置</button>
+            <button id="btn-quit-run" class="btn btn-danger">✕ 放弃本局并返回主菜单（保留已拾取数据币）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VICTORY / GAME OVER ==================== -->
+    <div id="modal-result" class="overlay hidden">
+      <div class="panel panel-narrow">
+        <div class="panel-header">
+          <div id="result-title" class="panel-title">任务完成</div>
+        </div>
+        <div class="panel-body">
+          <p id="result-subtitle" style="font-size:13px;color:#b7cae0;"></p>
+          <div id="result-stats" class="summary-stats"></div>
+          <div id="result-dps-wrap" style="margin-top:10px;"></div>
+        </div>
+        <div id="result-actions" class="panel-footer result-actions-row"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE PORTRAIT GUIDANCE ==================== -->
+    <div id="rotate-overlay" class="hidden">
+      <div class="rotate-icon"></div>
+      <h2 style="font-size:20px;font-weight:900;color:#00f5ff;">请旋转手机横屏游玩</h2>
+      <p id="rotate-desc" style="font-size:13px;color:#b7cae0;max-width:300px;line-height:1.5;">
+        本作采用宽屏横版动作视野。横握手机可同时使用左手摇杆走位 + 右手相位冲刺！
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;width:min(260px, 85%);">
+        <button id="btn-rotate-fs" class="btn btn-primary" style="padding:11px 18px;font-size:14px;">⛶ 一键全屏横屏</button>
+        <button id="btn-rotate-bypass" class="btn" style="font-size:13px;">竖屏继续浏览菜单</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

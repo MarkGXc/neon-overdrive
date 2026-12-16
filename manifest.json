@@ -1,0 +1,18 @@
+{
+  "name": "霓虹超频 NEON OVERDRIVE",
+  "short_name": "霓虹超频",
+  "description": "赛博霓虹俯视角动作肉鸽割草游戏 — 手机与电脑跨端即开即玩",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050812",
+  "theme_color": "#050812",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
